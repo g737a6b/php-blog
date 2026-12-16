@@ -6,6 +6,8 @@ PHP blog library.
 
 ### Composer
 
+The library requires PHP 8.3 or later.
+
 Add a dependency to your project's `composer.json` file.
 
 ```json
@@ -21,23 +23,30 @@ Add a dependency to your project's `composer.json` file.
 ### Install dependencies
 
 ```sh
-docker run -it --rm -v $(pwd):/app composer:2.9.2 install
+docker run -it --rm -v "$(pwd):/app" composer/composer:2.11.4 install
 ```
 
 ### Run tests
 
+CI checks the production install and runs PHPUnit on PHP 8.3, 8.4, 8.5 and 8.6.
+
+Composer resolves dependencies for PHP 8.3.0 to keep the development tools compatible with the minimum supported version.
+
+The test image installs `mbstring` for PHPUnit if the PHP image does not include it.
+
 ```sh
-docker run -it --rm -v $(pwd):/app -w /app php:8.5 ./vendor/bin/phpunit ./tests
+docker build -f .github/php-test.Dockerfile -t php-blog-test .github
+docker run -it --rm -v "$(pwd):/app" -w /app php-blog-test ./vendor/bin/phpunit ./tests
 ```
 
 ### Format code
 
 ```sh
-docker run -it --rm -v $(pwd):/app -w /app php:8.5 ./vendor/bin/php-cs-fixer fix ./src
+docker run -it --rm -v "$(pwd):/app" -w /app php:8.3-cli ./vendor/bin/php-cs-fixer fix ./src
 ```
 
 ## License
 
 [The MIT License](http://opensource.org/licenses/MIT)
 
-Copyright (c) 2026 [Hiroyuki Suzuki](https://mofg-in-progress.com)
+Copyright (c) 2019-2026 [Hiroyuki Suzuki](https://mofg-in-progress.com)

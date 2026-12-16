@@ -6,7 +6,7 @@
 	"authors": [
 		{
 			"name": "Hiroyuki Suzuki",
-			"homepage": "https://mofg.net"
+			"homepage": "https://mofg-in-progress.com/"
 		}
 	],
 	"support": {
@@ -23,6 +23,11 @@
 	"autoload": {
 		"psr-4": {
 			"BlogLite\\": "src/"
+		}
+	},
+	"config": {
+		"platform": {
+			"php": "8.3.0"
 		}
 	}
 }
