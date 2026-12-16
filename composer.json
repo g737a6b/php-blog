@@ -24,5 +24,10 @@
 		"psr-4": {
 			"BlogLite\\": "src/"
 		}
+	},
+	"config": {
+		"platform": {
+			"php": "8.3.0"
+		}
 	}
 }

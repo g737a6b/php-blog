@@ -1,20 +1,36 @@
 name: main
-on: [push]
+on:
+  push:
+    branches: [master]
+  pull_request:
+
 jobs:
   build-and-tests:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.3', '8.4', '8.5', '8.6']
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v6
+      - name: Build PHP test image
+        run: docker build -f .github/php-test.Dockerfile --build-arg PHP_VERSION=${{ matrix.php }} -t php-blog-test .github
+      - name: Install runtime dependencies
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app php-blog-test composer install --no-dev --no-interaction
+      - name: Load BlogLite on the standard PHP image
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app php:${{ matrix.php }}-cli php -r 'require "vendor/autoload.php"; new BlogLite\BlogLite();'
       - name: Cache composer packages
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         env:
           cache-name: v2-cache-composer-packages
         with:
           path: ./vendor
-          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('./composer.lock') }}
-      - name: Install composer packages
-        run: docker run --rm -v $GITHUB_WORKSPACE:/app composer:2.9.2 install
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ matrix.php }}-${{ hashFiles('./composer.lock') }}
+      - name: Install development dependencies
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" composer/composer:2.11.4 install --no-interaction
+      - name: Check platform requirements
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app php-blog-test composer check-platform-reqs
       - name: Run PHPUnit tests
-        run: docker run --rm -v $GITHUB_WORKSPACE:/app -w /app php:8.5 ./vendor/bin/phpunit ./tests
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app php-blog-test ./vendor/bin/phpunit ./tests
       - name: Run PHP-CS-Fixer
-        run: docker run --rm -v $GITHUB_WORKSPACE:/app -w /app php:8.3 ./vendor/bin/php-cs-fixer check ./src
+        if: matrix.php == '8.3'
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app php-blog-test ./vendor/bin/php-cs-fixer check ./src
